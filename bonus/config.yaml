@@ -1,0 +1,47 @@
+programs:
+  nginx:
+    command: sleep 1000
+    numprocs: 3 #number of processes to run
+    autostart: true #define if the program will be runned anytime taskmaster is launshed
+    restart: always #restart only when it's not stoped by taskmaster itself
+    exitcodes: [0] #exit code that program exited successfully , if not if not 0 (means that the program crashed unexpected it should restart itself )
+    starttime: 3
+    startretries: 3
+    stopwaitsecs: 5
+    stopsignal: SIGTERM
+    stdout: stdout #specifie the exact file here
+    stderr: NONE #specifie the exacr file
+    workdir: "."
+    umask: "022" #should be a string  
+    env: NULL #for now
+    maxMemoryConsumption: 200
+  test:
+     command:  echo rsssssss  #command to run the program
+     numprocs: 2 #number of processes to run
+     autostart: true #define if the program will be runned anytime taskmaster is launshed
+     restart: never #restart only when it's not stoped by taskmaster itself
+     exitcodes: [0, 2] #exit code that program exited successfully , if not if not 0 (means that the program crashed unexpected it should restart itself )
+     starttime: 1
+     startretries: 3
+     stopwaitsecs: 5
+     stopsignal:  "SIGINT"
+     stdout: file2.txt #specifie the exact file here
+     stderr: NONE #specifie the exact file
+     workdir: "."
+     umask: "022" #should be a string  
+     env: NULL #for now
+  test2:
+    command: while 1
+    numprocs: 1
+    autostart: true
+    restart: always
+    exitcodes: [0]
+    starttime: 1
+    startretries: 3
+    stopwaitsecs: 5
+    stopsignal: SIGTERM
+    stdout: filetest.txt
+    stderr: NONE
+    workdir: "."
+    umask: "022"
+    env: NULL

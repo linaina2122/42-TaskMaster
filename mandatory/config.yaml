@@ -1,0 +1,246 @@
+programs:
+
+  # 1. Basic start/stop/restart via ctl (long-running, manual control)
+  test_control:
+    command: "sleep 1000"
+    numprocs: 1
+    autostart: true
+    restart: never
+    exitcodes: [0]
+    starttime: 1
+    startretries: 3
+    stopwaitsecs: 5
+    stopsignal: "SIGTERM"
+    stdout: NONE
+    stderr: NONE
+    workdir: "."
+    umask: "022"
+    env: NULL
+
+  # 2. Autostart false — should be STOPPED at boot, then testable with "start"
+  test_manual_start:
+    command: "echo hello"
+    numprocs: 1
+    autostart: false
+    restart: never
+    exitcodes: [0]
+    starttime: 1
+    startretries: 3
+    stopwaitsecs: 5
+    stopsignal: "SIGTERM"
+    stdout: NONE
+    stderr: NONE
+    workdir: "."
+    umask: "022"
+    env: NULL
+
+  # # 3. restart: always — kill it manually, confirm it auto-restarts with new PID
+  # test_restart_always:
+  #   command: "sleep 1000"
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: always
+  #   exitcodes: [0]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 5
+  #   stopsignal: "SIGTERM"
+  #   stdout: "test_restart_always_out.log"
+  #   stderr: NONE
+  #   workdir: "."
+  #   umask: "022"
+  #   env: NULL
+
+  # # 4. restart: unexpected + always fails — confirm exactly startretries attempts, then FATAL
+  # test_abort_after_retries:
+  #   command: "false"
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: unexpected
+  #   exitcodes: [0]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 3
+  #   stopsignal: "SIGTERM"
+  #   stdout: NONE
+  #   stderr: NONE
+  #   workdir: "."
+  #   umask: "022"
+  #   env: NULL
+
+  # # 5. restart: unexpected but exits with an EXPECTED code — should NOT retry/restart
+  # test_expected_exit:
+  #   command: "sh -c \"exit 2\""
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: unexpected
+  #   exitcodes: [0, 2]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 3
+  #   stopsignal: "SIGTERM"
+  #   stdout: NONE
+  #   stderr: NONE
+  #   workdir: "."
+  #   umask: "022"
+  #   env: NULL
+
+  # # 6. stdout redirect — confirm file actually receives output
+  # test_stdout_redirect:
+  #   command: "echo hello_stdout_test"
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: never
+  #   exitcodes: [0]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 3
+  #   stopsignal: "SIGTERM"
+  #   stdout: "test_stdout_redirect.log"
+  #   stderr: NONE
+  #   workdir: "."
+  #   umask: "022"
+  #   env: NULL
+
+  # # 7. stderr redirect — confirm stderr specifically goes to its own file
+  # test_stderr_redirect:
+  #   command: "sh -c \"echo hello_stderr_test 1>&2\""
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: never
+  #   exitcodes: [0]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 3
+  #   stopsignal: "SIGTERM"
+  #   stdout: NONE
+  #   stderr: "test_stderr_redirect.log"
+  #   workdir: "."
+  #   umask: "022"
+  #   env: NULL
+
+  # # 8. discard both — confirm nothing written anywhere, no crash
+  # test_discard:
+  #   command: "echo should_not_appear_anywhere"
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: never
+  #   exitcodes: [0]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 3
+  #   stopsignal: "SIGTERM"
+  #   stdout: NONE
+  #   stderr: NONE
+  #   workdir: "."
+  #   umask: "022"
+  #   env: NULL
+
+  # # 9. env vars — confirm custom var present AND inherited PATH still works
+  # test_env_vars:
+  #   command: "env"
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: never
+  #   exitcodes: [0]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 3
+  #   stopsignal: "SIGTERM"
+  #   stdout: "test_env_vars.log"
+  #   stderr: NONE
+  #   workdir: "."
+  #   umask: "022"
+  #   env:
+  #     MY_TEST_VAR: "hello_from_config"
+
+  # # 10. working directory — confirm process actually runs from configured dir
+  # test_workdir:
+  #   command: "pwd"
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: never
+  #   exitcodes: [0]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 3
+  #   stopsignal: "SIGTERM"
+  #   stdout: "test_workdir.log"
+  #   stderr: NONE
+  #   workdir: "/tmp"
+  #   umask: "022"
+  #   env: NULL
+
+  # # 11. umask — creates a file, check permissions afterward manually
+  # test_umask:
+  #   command: "touch /tmp/umask_check_file.txt"
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: never
+  #   exitcodes: [0]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 3
+  #   stopsignal: "SIGTERM"
+  #   stdout: NONE
+  #   stderr: NONE
+  #   workdir: "."
+  #   umask: "077"
+  #   env: NULL
+
+  # # 12. numprocs — multiple instances, check separate PIDs/names
+  # test_numprocs:
+  #   command: "sleep 1000"
+  #   numprocs: 3
+  #   autostart: true
+  #   restart: never
+  #   exitcodes: [0]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 3
+  #   stopsignal: "SIGTERM"
+  #   stdout: NONE
+  #   stderr: NONE
+  #   workdir: "."
+  #   umask: "022"
+  #   env: NULL
+
+  # # 13. starttime — crashes almost immediately, before starttime elapses
+  # test_starttime_fail:
+  #   command: "sleep 0.2"
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: unexpected
+  #   exitcodes: [0]
+  #   starttime: 5
+  #   startretries: 2
+  #   stopwaitsecs: 3
+  #   stopsignal: "SIGTERM"
+  #   stdout: NONE
+  #   stderr: NONE
+  #   workdir: "."
+  #   umask: "022"
+  #   env: NULL
+
+  # # 14. stopsignal + stopwaitsecs — confirm graceful stop, then hard kill if needed
+  # test_stop_signal:
+  #   command: "sleep 1000"
+  #   numprocs: 1
+  #   autostart: true
+  #   restart: never
+  #   exitcodes: [0]
+  #   starttime: 1
+  #   startretries: 3
+  #   stopwaitsecs: 5
+  #   stopsignal: "SIGINT"
+  #   stdout: NONE
+  #   stderr: NONE
+  #   workdir: "."
+  #   umask: "022"
+  #   env: NULL
+
+
+
+
+# ps -ef | grep Task
+# kill -SIGHUP 28818
